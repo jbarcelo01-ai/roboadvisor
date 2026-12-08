@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "generador": {
+    "seed": 42,
+    "n_assets": 15,
+    "n_closes": 1261,
+    "initial_price": 100.0,
+    "calendar": "SESSION252",
+    "precision_decimals": 6,
+    "well": {
+      "comp": "ROBOADVISOR-SYNTH",
+      "well": "SYNTH-MARKET-15A",
+      "fld": "MONTE-CARLO-SYNTH",
+      "loc": "SIMULATED-EXCHANGE",
+      "srvc": "ROBOADVISOR-GEN",
+      "date": "SYNTHETIC-FIXED",
+      "uwi": "SYNTH-MC-V1-SEED42"
+    },
+    "other": {
+      "descripcion": "Serie sintetica de precios de cierre de 15 activos ficticios.",
+      "finalidad": "Ajustar y validar por orden temporal un asignador de carteras.",
+      "metodo": "Modelo de factor comun con cadena de Markov de dos regimenes, GARCH(1,1) y shocks especificos.",
+      "origen": "Generacion sintetica determinista sin datos reales de mercado.",
+      "frecuencia": "Una observacion por rueda simulada (252 ruedas por anio). Precios en UM.",
+      "universo": "15 activos ficticios P001 a P015 con precio inicial 100 UM.",
+      "limitaciones": "Experimento reproducible con datos sinteticos; conclusiones limitadas a este entorno."
+    },
+    "regimes": {
+      "states": [1, 2],
+      "labels": ["expansion", "recesion"],
+      "initial_state": 1,
+      "transition_matrix": [
+        [0.95, 0.05],
+        [0.10, 0.90]
+      ],
+      "drift_per_session": [0.00050, -0.00010]
+    },
+    "factor_garch": {
+      "a0": 0.0000012,
+      "a1": 0.091206,
+      "a2": 0.900552,
+      "initial_variance": 0.0001455,
+      "initial_innovation": 0.0
+    },
+    "factor_loadings": [
+      0.65, 0.72, 0.78, 0.85, 0.90,
+      0.95, 1.00, 1.05, 1.10, 1.15,
+      1.20, 1.25, 1.30, 1.35, 1.40
+    ],
+    "specific_vol_per_session": [
+      0.0065, 0.0070, 0.0075, 0.0080, 0.0085,
+      0.0090, 0.0095, 0.0100, 0.0105, 0.0110,
+      0.0115, 0.0120, 0.0125, 0.0130, 0.0135
+    ]
+  },
+  "nucleo": {
+    "trading_days_per_year": 252,
+    "risk_free_rate_annual": 0.02,
+    "initial_capital_um": 1000.0,
+    "transaction_cost_bps": 5.0,
+    "constraints": {
+      "w_min": 0.0,
+      "w_max": 0.20,
+      "hhi_max": 0.10,
+      "sum_target": 1.0,
+      "tolerance": 1e-8,
+      "var_constraint": {
+        "enabled": false,
+        "horizon_days": 1,
+        "confidence": 0.95,
+        "max_var": 0.05
+      }
+    },
+    "optimizer": {
+      "seed": 12345,
+      "n_candidates": 10000,
+      "n_refine_top": 8,
+      "slsqp_maxiter": 500,
+      "slsqp_ftol": 1e-10
+    },
+    "candidates": [
+      {
+        "name": "sharpe",
+        "objective": "sharpe",
+        "lambda": null
+      },
+      {
+        "name": "utilidad_lambda_1",
+        "objective": "utilidad",
+        "lambda": 1.0
+      },
+      {
+        "name": "utilidad_lambda_5",
+        "objective": "utilidad",
+        "lambda": 5.0
+      },
+      {
+        "name": "utilidad_lambda_10",
+        "objective": "utilidad",
+        "lambda": 10.0
+      }
+    ],
+    "protocolo_temporal": {
+      "initial_fit_end": 756,
+      "validation_blocks": [
+        [757, 882],
+        [883, 1008]
+      ],
+      "final_fit_end": 1008,
+      "test_block": [1009, 1260]
+    },
+    "evaluacion": {
+      "var_confidence": 0.95
+    },
+    "simulacion_prospectiva": {
+      "seed": 98765,
+      "block_size": 5,
+      "horizon_ruedas": 252,
+      "n_paths": 1000,
+      "apply_opening_cost": true
+    }
+  }
+}
+
